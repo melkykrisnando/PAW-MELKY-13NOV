@@ -3,6 +3,7 @@ import home from "../pages/home/home"
 import about from "../pages/about/about"
 import PublicLayout from "../layout/PublicLayout"
 
+
 const router = createBrowserRouter([
     {
         path: '/',
@@ -22,6 +23,16 @@ const router = createBrowserRouter([
                 path: 'about',
                 lazy: async () => {
                     const module = await import("../pages/about/about")
+
+                    return{
+                        Component: module.default
+                    }
+                }
+            },
+            {
+                path: 'register',
+                lazy: async () => {
+                    const module = await import("../pages/register/Register")
 
                     return{
                         Component: module.default
