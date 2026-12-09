@@ -1,15 +1,19 @@
 import React from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useNavigate } from 'react-router'
+
 import { useForm } from "react-hook-form"
 import { zodResolver } from '@hookform/resolvers/zod'
 import loginSchema from './schemas/login-schemas'
 import { useState } from 'react'
+import http from '../../utils/http'
 
 const Login = () => {
+  const navigate = useNavigate()
   const [isSubmit, setIsSubmit] = useState(false)
   const {
     register, 
     handleSubmit, 
+    setError,
     formState: { errors }
   } = useForm({
     resolver : zodResolver(loginSchema)
@@ -22,8 +26,37 @@ const Login = () => {
     await new Promise((resolve) => setTimeout(resolve, 5000))
 
     setIsSubmit(false)
-  }
+  
 
+  try{
+      const response = await http.post("/login", {
+        email: data.email,
+        password: data.password
+      })
+
+      if(response.status === 201){
+        navigate("/home")
+      }
+
+      console.log(response.data)
+    }catch(error){
+      console.error(error)
+
+      const apiErrors = error.response?.data?.errors
+
+      if(apiErrors) {
+        for(const field in apiErrors) {
+          setError(field, {
+            message : apiErrors[field]
+          })
+        }
+
+        return
+      }
+    }finally{
+      setIsSubmit(false)
+    }
+  }
 
  return (
     <div className='flex w-full items-center justify-center'>
@@ -34,15 +67,15 @@ const Login = () => {
 
             <form onSubmit={handleSubmit(onSubmit)} className='space-y-2'>
               <label className="floating-label flex flex-col">
-                <span>Full Name</span>
-                <input type="text" 
-                placeholder="Write Your Name" 
+                <span>Your Email</span>
+                <input type="email" 
+                placeholder="Write Your Email" 
                 className="input input-md" 
-                {...register('name')} 
+                {...register('email')} 
                 />
                 {
-                errors.name && (
-                  <p className='text-error'>{errors.name.message}</p>
+                errors.email && (
+                  <p className='text-error'>{errors.email.message}</p>
                 )
               }
               </label>
@@ -65,7 +98,7 @@ const Login = () => {
                 disabled={isSubmit}
                 >
                 {
-                  isSubmit ? <span className="loading loading-spinner loading-xl"></span> : "Buat Akun"
+                  isSubmit ? <span className="loading loading-spinner loading-xl"></span> : "Login"
                 }
               </button>
 

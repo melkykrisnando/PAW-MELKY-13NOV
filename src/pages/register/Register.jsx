@@ -8,6 +8,7 @@ import http from '../../utils/http'
 
 
 const Register = () => {
+  const navigate = useNavigate()
   const [isSubmit, setIsSubmit] = useState(false)
   const {
     register, 
@@ -28,6 +29,10 @@ const Register = () => {
         email: data.email,
         password: data.password
       })
+
+      if(response.status === 201){
+        navigate("/login")
+      }
 
       console.log(response.data)
     }catch(error){
