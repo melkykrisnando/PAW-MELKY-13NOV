@@ -34,7 +34,11 @@ const Login = () => {
         password: data.password
       })
 
-      if(response.status === 201){
+      if(response.status === 200){
+        localStorage.setItem("paw2-auth", response.data.data?.access_token)
+        //paw2-user
+        localStorage.setItem("paw2-user", JSON.stringify(response.data.data?.user))
+
         navigate("/home")
       }
 
