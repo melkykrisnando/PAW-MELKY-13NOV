@@ -1,17 +1,39 @@
-import { createBrowserRouter } from "react-router"
+import { createBrowserRouter, redirect } from "react-router"
 import home from "../pages/home/home"
 import about from "../pages/about/about"
 import PublicLayout from "../layout/PublicLayout"
 import ProtectedLayout from "../layout/ProtectedLayout"
+import http from "../utils/http"
 
 
 const router = createBrowserRouter([
     {
-        path: "/",
+        id: 'root-user',
+        loader: async()=>{
+            const token = localStorage.getItem('paw2-auth')
+
+            if(!token){
+                throw redirect('/')
+            }
+
+            const currentUser = localStorage.getItem('paw2-user')
+
+            return{
+                token,
+                currentUser: JSON.parse(currentUser)
+            }
+        },
         Component: ProtectedLayout,
         children:[
             {
                 path: "/home",
+                loader: async()=>{
+                    const response = await http.get('/fakultas')
+
+                    console.log(response.data)
+
+                    return response.data.data
+                },
                 lazy: async () => {
                     const module = await import("../pages/home/home")
 

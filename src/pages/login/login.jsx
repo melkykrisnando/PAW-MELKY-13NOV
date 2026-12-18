@@ -26,7 +26,6 @@ const Login = () => {
     await new Promise((resolve) => setTimeout(resolve, 5000))
 
     setIsSubmit(false)
-  
 
   try{
       const response = await http.post("/login", {

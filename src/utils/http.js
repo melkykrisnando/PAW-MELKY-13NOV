@@ -4,6 +4,12 @@ const http = axios.create({
 })
 http.interceptors.request.use(
   (config) => {
+    const token = localStorage.getItem('paw2-auth')
+
+    if(token){
+      config.headers.Authorization = `Bearer ${token}`
+    }
+
     return config
   },
   (error) => {
